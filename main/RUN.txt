@@ -1,4 +1,4 @@
 source=main
-sha=25044dc484000862610fe07b3fba3c0d876ba708
-run=https://github.com/amirhosseintowfighi/GeekVPN-Android/actions/runs/46067353837
+sha=48fd8f64fcb551b21fe73821ce3694a1f4fe344d
+run=https://github.com/amirhosseintowfighi/GeekVPN-Android/actions/runs/46168354877
 smoke=success
