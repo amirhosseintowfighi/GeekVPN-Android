@@ -420,7 +420,6 @@
                 android:resource="@xml/app_widget_provider" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="${applicationId}.action.widget.click" />
                 <action android:name="${applicationId}.action.activity" />
             </intent-filter>
         </receiver>
@@ -481,9 +480,13 @@
             </intent-filter>
         </service>
         <!-- =====================Tasker===================== -->
+        <!-- GeekVPN: Tasker is off. Its setup screen is a v2rayNG screen, which V2rayScreens
+             closes, so nobody can configure it, and the receiver takes no permission: any
+             installed app could start the VPN on any server or stop it. -->
         <activity
             android:name=".ui.shortcut.TaskerActivity"
-            android:exported="true"
+            android:enabled="false"
+            android:exported="false"
             android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
@@ -492,7 +495,8 @@
 
         <receiver
             android:name=".receiver.TaskerReceiver"
-            android:exported="true"
+            android:enabled="false"
+            android:exported="false"
             android:process=":daemon"
             tools:ignore="ExportedReceiver">
             <intent-filter>

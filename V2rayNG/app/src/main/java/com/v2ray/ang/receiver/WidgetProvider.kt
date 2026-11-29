@@ -8,10 +8,10 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.geekvpn.quick.QuickConnect
+import com.geekvpn.widget.InfoWidgetToggle
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.CoreServiceManager
-import com.v2ray.ang.core.LauncherManager
 
 class WidgetProvider : AppWidgetProvider() {
     /**
@@ -37,8 +37,10 @@ class WidgetProvider : AppWidgetProvider() {
      */
     private fun updateWidgetBackground(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, isRunning: Boolean) {
         val remoteViews = RemoteViews(context.packageName, R.layout.widget_switch)
-        val intent = Intent(context, WidgetProvider::class.java)
-        intent.action = AppConfig.BROADCAST_ACTION_WIDGET_CLICK
+        // GeekVPN: the click goes to the non-exported toggle. This receiver must stay
+        // exported for the launcher, so any app could send it the click action.
+        val intent = Intent(context, InfoWidgetToggle::class.java)
+        intent.action = InfoWidgetToggle.ACTION_TOGGLE
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             R.id.layout_switch,
@@ -63,20 +65,14 @@ class WidgetProvider : AppWidgetProvider() {
 
     /**
      * This method is called when the BroadcastReceiver is receiving an Intent broadcast.
-     * It handles widget click actions and updates the widget background based on the V2Ray service state.
+     * It updates the widget background based on the V2Ray service state. Clicks go to [InfoWidgetToggle].
      *
      * @param context The Context in which the receiver is running.
      * @param intent The Intent being received.
      */
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (AppConfig.BROADCAST_ACTION_WIDGET_CLICK == intent.action) {
-            if (CoreServiceManager.isRunning()) {
-                LauncherManager.stopService(context)
-            } else {
-                LauncherManager.startServiceFromToggle(context)
-            }
-        } else if (AppConfig.BROADCAST_ACTION_ACTIVITY == intent.action) {
+        if (AppConfig.BROADCAST_ACTION_ACTIVITY == intent.action) {
             AppWidgetManager.getInstance(context)?.let { manager ->
                 when (intent.getIntExtra("key", 0)) {
                     AppConfig.MSG_STATE_RUNNING, AppConfig.MSG_STATE_START_SUCCESS -> {
