@@ -246,8 +246,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
+        // Testing at once, not after the geo files are ready: until then a second tap
+        // read Off and launched a second smart connect, and a cancel tap did nothing.
+        state.update { it.copy(phase = ConnectionPhase.Testing, stage = SmartStage.Testing) }
         smartJob = viewModelScope.launch {
-            prepared.join()
+            try {
+                prepared.join()
+            } catch (e: CancellationException) {
+                // Cancelled before smartConnect started: nothing to stop, back to Off.
+                state.update { it.copy(phase = ConnectionPhase.Off, stage = null) }
+                throw e
+            }
             smartConnect(groupId, current)
         }
     }
