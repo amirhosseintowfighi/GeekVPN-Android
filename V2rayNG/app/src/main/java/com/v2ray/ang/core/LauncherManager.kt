@@ -96,8 +96,9 @@ object LauncherManager {
         SettingsManager.refreshRuntimeSocksPort()
 
         if (config.insecure == true && config.pinnedCA256.isNullOrEmpty()) {
-            context.toastError(R.string.toast_allow_insecure_deprecated)
-            Utils.setClipboard(context, context.getString(R.string.toast_allow_insecure_deprecated))
+            // GeekVPN: our own wording, without upstream's v2rayN link and "switch provider"
+            // advice, and without overwriting the user's clipboard on every connect.
+            context.toastError(R.string.geek_toast_insecure_tls)
         }
 
         if (MmkvManager.decodeSettingsBool(AppConfig.PREF_PROXY_SHARING)) {

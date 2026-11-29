@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.VpnService
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.PickVisualMediaRequest
@@ -657,7 +658,12 @@ class HomeActivity : HelperBaseComponentActivity() {
         override fun onRefresh() = home.refreshAccount()
         override fun onRotate(subscriptionId: String) = home.rotateLink(subscriptionId)
         override fun onCopy(url: String) {
-            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(getString(R.string.geek_brand), url))
+            // The subscription link is the service's credential: flagged sensitive so the
+            // clipboard preview (API 33+) and keyboards do not show it. Ignored below API 33.
+            val clip = ClipData.newPlainText(getString(R.string.geek_brand), url).apply {
+                description.extras = PersistableBundle().apply { putBoolean(CLIP_EXTRA_IS_SENSITIVE, true) }
+            }
+            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
             showMessage(R.string.geek_services_copied)
         }
         override fun onShare(url: String) {
@@ -782,6 +788,9 @@ class HomeActivity : HelperBaseComponentActivity() {
     }
 
     companion object {
+        /** `ClipDescription.EXTRA_IS_SENSITIVE` (API 33), by value so lower APIs compile and ignore it. */
+        private const val CLIP_EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+
         /** Set by `PaymentReturnActivity`: ok | pending | failed | unknown. */
         const val EXTRA_PAYMENT_RESULT = "com.geekvpn.extra.PAYMENT_RESULT"
 

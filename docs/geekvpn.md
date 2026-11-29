@@ -38,6 +38,10 @@ git submodule update --init --recursive
 | `core/CoreServiceManager.kt` | `FailoverMonitor` بعد از شروع هسته ساخته و قبل از توقفش متوقف می‌شود (`startFailoverMonitor`) |
 | `AngApplication.kt` | یک خط: `V2rayScreens.install` (هیچ صفحه‌ی v2rayNG نشان داده نمی‌شود) |
 | `service/QSTileService.kt`، `receiver/WidgetProvider.kt`، `ui/shortcut/ScStartActivity.kt`، `ScSwitchActivity.kt` | یک خط: با «سرور: خودکار» شروع از بیرون اپ به `QuickConnect` می‌رود |
+| `util/Utils.kt` (`receiverFlags`) | receiverهای زمان اجرا (فرمان هسته، وضعیت Home و کاشی) همیشه `RECEIVER_NOT_EXPORTED`؛ upstream از API 33 آن‌ها را exported می‌کند و هر اپی می‌توانست VPN را قطع کند یا وضعیت دروغ نشان دهد |
+| `receiver/WidgetProvider.kt` | کلیک ویجت v2rayNG به `InfoWidgetToggle` (exported نیست) می‌رود؛ action `widget.click` از manifest و `onReceive` حذف شده |
+| `AndroidManifest.xml` (Tasker) | `TaskerActivity` و `TaskerReceiver` غیرفعال‌اند: صفحه‌ی تنظیمش بسته است و receiver بدون مجوز اجازه می‌داد هر اپی VPN را روشن یا خاموش کند |
+| `core/LauncherManager.kt` | هشدار TLS بدون بررسی گواهی متن GeekVPN (`geek_toast_insecure_tls`) را دارد و دیگر clipboard را بازنویسی نمی‌کند |
 
 بعد از merge، اگر `AndroidLibXrayLite` جلو رفته باشد، CI خودش AAR را دوباره می‌سازد
 (کلید cache به gitlink submodule بسته است).
